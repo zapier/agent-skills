@@ -54,8 +54,6 @@ zapier-sdk --stability experimental get-workflow-run <run-id> --json
 
 Draft test runs started with `run-workflow-draft` are workflow runs too (`kind: "draft"`); inspect them with `get-workflow-run`.
 
-A `held` run is paused until someone acts on it. Report its `status_reason`, which says why it's held, and quote `status_detail` to the user as written, which adds the detail, such as when a limit resets or which authentication to reconnect.
-
 If a manual trigger response returns a trigger ID before a workflow run ID is available, bridge from trigger to run:
 
 ```bash
@@ -63,6 +61,8 @@ zapier-sdk --stability experimental get-trigger-run <trigger-id> --json
 ```
 
 Summarize the failure, status, timing, input, output, and any step error details that appear in the response. Avoid dumping raw JSON unless the user asks for it.
+
+Release a held run only after its reason is dealt with: its `status_detail` says what to do first, such as waiting for a limit to reset or reconnecting an app. Then run `zapier-sdk --stability experimental release-durable-run <durable-run-id>`, passing the workflow run's `durable_run_id`. A run released while the reason still applies is held again. `not_held` means it is no longer held, or is briefly ineligible and safe to retry.
 
 ## Draft State
 
