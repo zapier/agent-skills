@@ -4,9 +4,9 @@ description: Diagnose Zapier Workflows skill and SDK CLI compatibility. Use when
 license: MIT
 metadata:
   author: zapier
-  version: "1.5.0"
-  sdk_cli_min: "0.85.0"  # first @zapier/zapier-sdk-cli with --stability (run-workflow-draft since 0.82.0)
-  sdk_cli_validated: "0.86.4"
+  version: "1.6.0"
+  sdk_cli_min: "0.92.0"  # first @zapier/zapier-sdk-cli with release-durable-run (--stability since 0.85.0)
+  sdk_cli_validated: "0.92.0"
   refresh_source: "zapier/agent-skills"
 ---
 
@@ -45,7 +45,7 @@ This freshness check is independent of the SDK command-surface compatibility che
 
 Check the workflow skill bundle as one unit. Do not maintain separate compatibility checks for `workflows-install`, `workflows-create`, `workflows-list`, `workflows-history`, and `workflows-modify`; users will normally use these skills together, and drift in any core workflow SDK surface should refresh the whole bundle.
 
-`workflows-create` and `workflows-modify` test an unpublished draft with `run-workflow-draft` and publish the tested draft with `publish-workflow-draft`, declaring a manual start mode with `--manual` on `update-workflow-draft` or `publish-workflow-draft`. Every command runs under `--stability experimental`. The bundle gates on `sdk_cli_min` = `0.85.0`, the first `@zapier/zapier-sdk-cli` that ships `--stability` (`run-workflow-draft` arrived in 0.82.0; the older `--experimental` flag is deprecated). A CLI older than that is flagged for upgrade.
+`workflows-create` and `workflows-modify` test an unpublished draft with `run-workflow-draft` and publish the tested draft with `publish-workflow-draft`, declaring a manual start mode with `--manual` on `update-workflow-draft` or `publish-workflow-draft`. Every command runs under `--stability experimental`. `workflows-history` releases a held run with `release-durable-run`. The bundle gates on `sdk_cli_min` = `0.92.0`, the first `@zapier/zapier-sdk-cli` that ships `release-durable-run` (`--stability` arrived in 0.85.0 and `run-workflow-draft` in 0.82.0; the older `--experimental` flag is deprecated). A CLI older than that is flagged for upgrade.
 
 ## Step 2: Check SDK CLI Versions
 
@@ -99,6 +99,7 @@ Confirm that the SDK CLI exposes a clear way to perform these operations for the
 - List workflows.
 - List workflow runs.
 - Inspect a workflow run.
+- Release a held workflow run.
 - Discover or list app triggers.
 - Trigger a workflow.
 - Control workflow visibility, including private workflow creation or the current equivalent.
@@ -122,6 +123,7 @@ zapier-sdk --stability experimental get-workflow-run --help
 zapier-sdk --stability experimental list-triggers --help
 zapier-sdk --stability experimental trigger-workflow --help
 zapier-sdk --stability experimental get-trigger-run --help
+zapier-sdk --stability experimental release-durable-run --help
 zapier-sdk --stability experimental get-workflow --help
 zapier-sdk --stability experimental get-workflow-version --help
 zapier-sdk --stability experimental list-workflow-drafts --help
