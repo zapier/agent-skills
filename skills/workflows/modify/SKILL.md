@@ -4,9 +4,9 @@ description: Modify and republish an existing durable workflow using the Zapier 
 license: MIT
 metadata:
   author: zapier
-  version: "2.3.0"
-  sdk_cli_min: "0.85.0"  # first @zapier/zapier-sdk-cli with --stability (run-workflow-draft since 0.82.0)
-  sdk_cli_validated: "0.86.4"
+  version: "2.3.1"
+  sdk_cli_min: "0.92.0"  # bundle gate: first @zapier/zapier-sdk-cli with release-durable-run
+  sdk_cli_validated: "0.92.0"
   refresh_source: "zapier/agent-skills"
 ---
 
