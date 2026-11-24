@@ -4,8 +4,8 @@ description: List durable workflows in the authenticated Zapier account using th
 license: MIT
 metadata:
   author: zapier
-  version: "1.3.0"
-  sdk_cli_min: "0.85.0"
+  version: "1.3.1"
+  sdk_cli_min: "0.92.0"  # bundle gate: first @zapier/zapier-sdk-cli with release-durable-run
   sdk_cli_validated: "0.86.4"
   refresh_source: "zapier/agent-skills"
 ---
