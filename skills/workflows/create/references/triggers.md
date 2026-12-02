@@ -1,6 +1,6 @@
 # Trigger configuration
 
-Build the trigger configuration from discovered values:
+For a triggered workflow, discover the trigger, its configuration fields, and its field choices with your surface's trigger-discovery tools. Build the trigger configuration from discovered values:
 
 ```json
 {
