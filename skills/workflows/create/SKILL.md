@@ -161,7 +161,7 @@ Inside a workflow, `sdk.runAction` returns `{ data, nextCursor }`. Workflow sour
 
 ### Discover triggers
 
-For a triggered workflow, discover the trigger, its configuration fields, and its field choices with your surface's trigger-discovery tools. Build the trigger configuration from discovered values only. Before you build it, read `references/triggers.md`: it covers the configuration shape, `selected_api` and version pinning, typing each parameter, and webhook triggers.
+For a triggered workflow, discover the trigger, its configuration fields, and its field choices with your surface's trigger-discovery tools. Build the trigger configuration from discovered values only. Before you build it, read `references/triggers.md`: it covers the configuration shape, `selected_api` and version pinning, typing each parameter, and webhook triggers. A catch hook has no record to sample: skip "Sample the trigger" and type the fields the request says the sender will post.
 
 ### Sample the trigger
 
