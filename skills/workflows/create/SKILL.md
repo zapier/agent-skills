@@ -205,6 +205,7 @@ The entrypoint must:
 - Import `defineDurable` from `@zapier/zapier-durable` and `createZapierSdk` from `@zapier/zapier-sdk` as static top-of-module `import` statements — every package any source file needs, declared the same way. Never import inside a function or through a dynamic `import()`.
 - Pin every dependency you declare to an exact version you've verified is real and at least 24 hours old — never invent or guess one. The registry document at `https://registry.npmjs.org/<name>` (scoped: `@scope%2Fname`) lists each version's publish time under `time`. `@zapier/zapier-sdk` is the exception: an exact pin or the literal `"latest"` both work, since the platform resolves `"latest"` to the version it actually installs. `@zapier/zapier-durable` is the runtime engine itself: its version is set by the publish step, never declared as a dependency.
 - Create one SDK client at module scope: `const sdk = createZapierSdk()`.
+- Default-export the durable: end the file with `export default workflow;`. Without it the run fails with `Entry point './workflow.ts' has no callable default export`.
 - Use Zod to validate workflow input when it exists, and pass the schema as `inputSchema`. Require only what the run cannot proceed without; mark every field a trigger delivers `.nullable().optional()` — `.optional()` or `.default()` alone still throws on `null`, which trigger payloads send routinely — and read it with a `??` fallback at the use site.
 - Use the exact discovered `read`, `search`, or `write` action type; a wrong one fails as action-not-found.
 - Use aliases for outer SDK connections; follow "Map connections" for schema-owned action-input references.
@@ -279,6 +280,8 @@ const workflow = defineDurable({
     return { notification };
   },
 });
+
+export default workflow;
 ```
 
 A missing or renamed optional trigger field is never a reason to stop: resolve it with a fallback — `input.label ?? "Jira"` above — and run the action; never `throw` or `return` early because an optional value did not arrive. Spell optional fields `.nullable().optional()`, not `.nullish()` — other product surfaces read only that spelling.
