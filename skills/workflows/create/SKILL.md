@@ -161,22 +161,7 @@ Inside a workflow, `sdk.runAction` returns `{ data, nextCursor }`. Workflow sour
 
 ### Discover triggers
 
-For a triggered workflow, discover the trigger, its configuration fields, and its field choices with your surface's trigger-discovery tools. Build the trigger configuration from discovered values:
-
-```json
-{
-  "selected_api": "ExampleCLIAPI@1.2.0",
-  "action": "new_row",
-  "authentication_id": "connection-id-or-null",
-  "params": {}
-}
-```
-
-`selected_api` is the implementation identifier from the discovered trigger result, never a display name. Send it bare, `@latest`-suffixed, or version-pinned (`<app_key>@<app_version>`); publish resolves it, and the version the publish call returns — and any later version read-back — carries the pinned value. Reuse that pinned value on republishes, so a later publish does not move to a newer app version unnoticed.
-
-Match each trigger parameter's discovered type: array fields must be JSON arrays (`"dow": ["1"]`), string fields plain strings (`"hod": "9:00 AM"`) — a scalar where an array is expected is rejected at publish time with an explicit error. Use `null` or omit `authentication_id` for no-auth triggers; otherwise use the selected trigger connection ID.
-
-Webhooks by Zapier and other catch-hook apps are real triggers. Discover and configure them like any other trigger. Confirm their action key, authentication, and parameters instead of assuming every catch hook is unauthenticated — apps whose claim registers a subscription with the provider commonly require a connection. Webhooks by Zapier itself is no-auth (`authentication_id: null`) with empty `params` and exposes `hook_v2` (parsed payload, the common default) and `hook_raw` (raw body and headers, 2MB max); confirm the key via discovery — that pair is specific to it, not a shared pattern. A catch hook has no record to sample: type the fields the request says the sender will post.
+For a triggered workflow, discover the trigger, its configuration fields, and its field choices with your surface's trigger-discovery tools. Build the trigger configuration from discovered values only. Before you build it, read `references/triggers.md`: it covers the configuration shape, `selected_api` and version pinning, typing each parameter, and webhook triggers. A catch hook has no record to sample: skip "Sample the trigger" and type the fields the request says the sender will post.
 
 ### Sample the trigger
 
@@ -220,6 +205,7 @@ The entrypoint must:
 - Import `defineDurable` from `@zapier/zapier-durable` and `createZapierSdk` from `@zapier/zapier-sdk` as static top-of-module `import` statements — every package any source file needs, declared the same way. Never import inside a function or through a dynamic `import()`.
 - Pin every dependency you declare to an exact version you've verified is real and at least 24 hours old — never invent or guess one. The registry document at `https://registry.npmjs.org/<name>` (scoped: `@scope%2Fname`) lists each version's publish time under `time`. `@zapier/zapier-sdk` is the exception: an exact pin or the literal `"latest"` both work, since the platform resolves `"latest"` to the version it actually installs. `@zapier/zapier-durable` is the runtime engine itself: its version is set by the publish step, never declared as a dependency.
 - Create one SDK client at module scope: `const sdk = createZapierSdk()`.
+- Default-export the durable: end the file with `export default workflow;`. Without it the run fails with `Entry point './workflow.ts' has no callable default export`.
 - Use Zod to validate workflow input when it exists, and pass the schema as `inputSchema`. Require only what the run cannot proceed without; mark every field a trigger delivers `.nullable().optional()` — `.optional()` or `.default()` alone still throws on `null`, which trigger payloads send routinely — and read it with a `??` fallback at the use site.
 - Use the exact discovered `read`, `search`, or `write` action type; a wrong one fails as action-not-found.
 - Use aliases for outer SDK connections; follow "Map connections" for schema-owned action-input references.
@@ -294,6 +280,8 @@ const workflow = defineDurable({
     return { notification };
   },
 });
+
+export default workflow;
 ```
 
 A missing or renamed optional trigger field is never a reason to stop: resolve it with a fallback — `input.label ?? "Jira"` above — and run the action; never `throw` or `return` early because an optional value did not arrive. Spell optional fields `.nullable().optional()`, not `.nullish()` — other product surfaces read only that spelling.
